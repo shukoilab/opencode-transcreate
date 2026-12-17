@@ -1,14 +1,14 @@
 /**
  * @purpose Pure JSON parsing and schema validation rules for `opencode-transcreate.json`.
  * @rationale Separated from filesystem bootstrap/IO so validation logic stays side-effect-free, focused, and easy to evolve independently.
- * @invariants Zero filesystem I/O; prototype-pollution keys rejected; API keys never stored in JSON; bounds enforced from `constants.ts`.
+ * @invariants Zero filesystem I/O; prototype-pollution keys rejected; API keys never echoed in warnings or logs; bounds enforced from `constants.ts`.
  */
 
 import {
   ALLOWED_LOG_LEVELS,
   ALLOWLISTED_CONFIG_KEYS,
+  API_KEY_MAX_LEN,
   DEFAULT_CONFIG_TEMPLATE,
-  ENV_VAR_NAME_RE,
   FORBIDDEN_JSON_KEYS,
   HISTORY_SIZE_BOUNDS,
   LANG_MAX_LEN,
@@ -104,6 +104,16 @@ function hasControlOrAngleChars(value: string): boolean {
   for (let i = 0; i < value.length; i++) {
     const code = value.charCodeAt(i);
     if (code <= 0x1f || code === 0x7f || code === 0x3c || code === 0x3e) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function hasControlChars(value: string): boolean {
+  for (let i = 0; i < value.length; i++) {
+    const code = value.charCodeAt(i);
+    if (code <= 0x1f || code === 0x7f) {
       return true;
     }
   }
@@ -324,12 +334,12 @@ export function validateConfigText(rawText: string): {
       warnings.push('Invalid string for "apiKeyEnv"');
       apiKeyEnvValid = false;
     } else {
-      const trimmedEnv = d.apiKeyEnv.trim();
-      if (trimmedEnv !== "" && !ENV_VAR_NAME_RE.test(trimmedEnv)) {
-        warnings.push(`Invalid env var name for "apiKeyEnv"`);
+      const trimmedKey = d.apiKeyEnv.trim();
+      if (trimmedKey.length > API_KEY_MAX_LEN || hasControlChars(trimmedKey)) {
+        warnings.push(`"apiKeyEnv" must be 0..${API_KEY_MAX_LEN} chars with no control chars`);
         apiKeyEnvValid = false;
       } else {
-        apiKeyEnv = trimmedEnv;
+        apiKeyEnv = trimmedKey;
       }
     }
   }

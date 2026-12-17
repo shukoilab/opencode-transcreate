@@ -26,6 +26,7 @@ async function makeTempDir(): Promise<string> {
 interface CapturedCall {
   readonly system: string;
   readonly user: string;
+  readonly authorization: string;
 }
 
 async function startMockServer(handler?: (reqBody: CapturedCall) => Promise<string> | string) {
@@ -41,6 +42,7 @@ async function startMockServer(handler?: (reqBody: CapturedCall) => Promise<stri
         const call: CapturedCall = {
           system: parsed.messages[0]?.content ?? "",
           user: parsed.messages[1]?.content ?? "",
+          authorization: req.headers.authorization ?? "",
         };
         calls.push(call);
         const text = handler ? await handler(call) : `EN:${calls.length}`;
@@ -174,7 +176,7 @@ describe("plugin integration (S1, S2, S3, S11, S12, S13, S15, S16, S17)", () => 
         enabled: true,
         endpoint: server.endpoint,
         model: "mock",
-        apiKeyEnv: "",
+        apiKeyEnv: "  sk-direct-test-key  ",
         historySize: 5,
         logLevel: "silent",
       }),
@@ -234,11 +236,14 @@ describe("plugin integration (S1, S2, S3, S11, S12, S13, S15, S16, S17)", () => 
       expect(server.calls[7]?.user).toContain("Pesan bahasa Indonesia nomor 3");
       expect(server.calls[7]?.user).not.toContain("Pesan bahasa Indonesia nomor 2");
       expect(server.calls[7]?.user).not.toContain("EN:3");
+      expect(server.calls.every((c) => c.authorization === "Bearer sk-direct-test-key")).toBe(true);
 
       // Zero-token status command
       await host.commands.get("tc-status")?.execute({ sessionID: "ses1" });
       expect(host.syntheticMessages[0]).toContain("status: active");
       expect(host.syntheticMessages[0]).toContain("historySize: 5");
+      expect(host.syntheticMessages[0]).toContain("apiKey: (set)");
+      expect(host.syntheticMessages[0]).not.toContain("sk-direct-test-key");
     } finally {
       await dispose();
       await dispose(); // idempotent
@@ -596,7 +601,7 @@ describe("plugin integration (S1, S2, S3, S11, S12, S13, S15, S16, S17)", () => 
         enabled: true,
         endpoint: ["https://", "fail.invalid/v1/chat/completions"].join(""),
         model: "fast",
-        apiKeyEnv: "",
+        apiKeyEnv: "sk-fail-secret",
         logLevel: "warn",
       }),
       "utf8"
@@ -633,6 +638,7 @@ describe("plugin integration (S1, S2, S3, S11, S12, S13, S15, S16, S17)", () => 
       expect(ev.prompt?.text).toBe("Coba tes");
       expect(logs.some((l) => l.includes("prompt.fail_open"))).toBe(true);
       expect(logs.some((l) => l.includes("command.register_failed"))).toBe(true);
+      expect(logs.join("\n")).not.toContain("sk-fail-secret");
 
       // Contract hook with agent only (no sessionID)
       const agentOnlySys: ContextHookEvent = { agent: "scout", system: [] };

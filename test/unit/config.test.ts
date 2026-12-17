@@ -9,7 +9,7 @@ import {
   validateEndpoint,
   writeConfigTemplateAtomic,
 } from "../../src/config.js";
-import { MAX_CONFIG_BYTES } from "../../src/constants.js";
+import { API_KEY_MAX_LEN, MAX_CONFIG_BYTES } from "../../src/constants.js";
 import type { EnvContext } from "../../src/types.js";
 
 const tempDirs: string[] = [];
@@ -66,7 +66,7 @@ describe("config validation (S8)", () => {
     }
   });
 
-  it("clamps historySize floor to 5, validates apiKeyEnv/langs/arrays, and requires endpoint+model", () => {
+  it("clamps historySize floor to 5, validates apiKey/langs/arrays, and requires endpoint+model", () => {
     const endpoint = buildUrl("https", "api.invalid", "/v1/chat");
     const res = validateConfigText(
       JSON.stringify({
@@ -100,15 +100,37 @@ describe("config validation (S8)", () => {
     expect(res.config.skipPrefixes).toEqual(["/"]);
     expect(res.warnings.some((w) => w.includes("extraField"))).toBe(true);
 
-    const badEnv = validateConfigText(
+    const directKey = validateConfigText(
       JSON.stringify({
         enabled: true,
         endpoint,
         model: "m",
-        apiKeyEnv: "BAD-NAME!",
+        apiKeyEnv: "  BAD-NAME!  ",
       })
     );
-    expect(badEnv.active).toBe(false);
+    expect(directKey.active).toBe(true);
+    expect(directKey.config.apiKeyEnv).toBe("BAD-NAME!");
+
+    const badKeyControl = validateConfigText(
+      JSON.stringify({
+        enabled: true,
+        endpoint,
+        model: "m",
+        apiKeyEnv: "sk-secret\nnext",
+      })
+    );
+    expect(badKeyControl.active).toBe(false);
+    expect(badKeyControl.warnings.join(" ")).not.toContain("sk-secret");
+
+    const badKeyTooLong = validateConfigText(
+      JSON.stringify({
+        enabled: true,
+        endpoint,
+        model: "m",
+        apiKeyEnv: "k".repeat(API_KEY_MAX_LEN + 1),
+      })
+    );
+    expect(badKeyTooLong.active).toBe(false);
 
     const badLang = validateConfigText(
       JSON.stringify({

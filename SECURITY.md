@@ -7,7 +7,7 @@ When `enabled` is set to `true` in `opencode-transcreate.json`, every eligible i
 - Use only endpoints you trust and control or have reviewed for privacy compliance.
 - HTTPS is enforced for non-loopback hosts by default (`allowInsecureHttp: false`).
 - HTTP redirects are rejected (`redirect: "error"`) to prevent credential or prompt forwarding to unintended origins.
-- API keys are never stored inside `opencode-transcreate.json`; they are read exclusively from the environment variable named by `apiKeyEnv`.
+- The API key is stored directly in `opencode-transcreate.json` under `apiKeyEnv`; keep this file private (created with mode `0o600`) and never commit a real key.
 - When `redactSecrets` is `true` (default), high-confidence credential patterns outside code blocks are masked with collision-proof placeholders before outbound transmission and restored locally.
 - Logs never emit API keys, `Authorization` headers, URL credentials/query tokens, or raw prompt contents.
 - Config templates and per-session history files are created with mode `0o600` (state directory `0o700`), and symlinks are rejected via `lstat`.

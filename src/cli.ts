@@ -105,7 +105,7 @@ export async function runCli(
         "",
         "Next steps:",
         '1. Set "endpoint", "model", and "enabled": true in the config file.',
-        `2. Set the API key for the OpenCode v2 service: opencode service set env ${DEFAULT_CONFIG_TEMPLATE.apiKeyEnv} <key> (then opencode service restart).`,
+        '2. Set "apiKeyEnv" in the config file to the API key value (leave empty if no auth is needed), then restart OpenCode.',
         "3. Optional (plugin already injects this contract when injectLanguageContract is true) AGENTS.md snippet:",
         "",
         snippet,

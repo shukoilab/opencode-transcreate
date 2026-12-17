@@ -57,7 +57,7 @@ Default template created on first load (`enabled: false`):
   "targetLang": "English",
   "endpoint": "",
   "model": "",
-  "apiKeyEnv": "TRANSCREATE_KEY",
+  "apiKeyEnv": "",
   "historySize": 5,
   "timeoutMs": 5000,
   "maxChars": 12000,
@@ -75,16 +75,11 @@ Default template created on first load (`enabled: false`):
 }
 ```
 
-### Environment Variables (OpenCode v2 service)
+### API Key
 
-Set the API key through the OpenCode v2 service manager (persisted in `service.json` under `env.TRANSCREATE_KEY`):
+Set `"apiKeyEnv"` in `opencode-transcreate.json` directly to the API key value. The plugin sends that value as `Authorization: Bearer <value>`; leave it empty when your endpoint needs no authentication. Despite the field name, the value is read directly from the config JSON and is not looked up in the process environment.
 
-```bash
-opencode service set env TRANSCREATE_KEY sk_xxx
-opencode service restart
-```
-
-Then set `"apiKeyEnv": "TRANSCREATE_KEY"` in `opencode-transcreate.json` (the default). The plugin reads `process.env[apiKeyEnv]` in the running OpenCode server; API keys are never stored inside `opencode-transcreate.json`.
+The config file is created with mode `0o600`; keep it out of version control when it contains a real key, and restart OpenCode after editing it.
 
 ## Privacy & Security
 
@@ -94,7 +89,7 @@ When `enabled` is `true`, eligible interactive root user prompts (and up to `his
 - Loopback hosts (`localhost`, `127.0.0.1`, `::1`) may use `http://`.
 - HTTP redirects are refused (`redirect: "error"`).
 - Config and session files are restricted to mode `0o600` (state directory `0o700`), and symlinks are rejected via `lstat`.
-- Logs never include raw prompts, API keys, `Authorization` headers, or URL credentials/queries.
+- Logs and `/tc-status` never include raw prompts, API keys, `Authorization` headers, or URL credentials/queries.
 
 ## Development
 

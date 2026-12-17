@@ -70,7 +70,7 @@ function formatStatusReport(
     `languages: ${config.defaultLang} -> ${config.targetLang}`,
     `endpoint: ${config.endpoint ? redactUrl(config.endpoint) : "(unset)"}`,
     `model: ${config.model || "(unset)"}`,
-    `apiKeyEnv: ${config.apiKeyEnv || "(none)"} (set=${String(apiKeyPresent)})`,
+    `apiKey: ${apiKeyPresent ? "(set)" : "(unset)"}`,
     `historySize: ${config.historySize} (cachedSessions=${cachedSessions})`,
     `languageContract: ${String(config.injectLanguageContract)}`,
   ].join("\n");
@@ -170,7 +170,7 @@ export async function activate(
   const logger = deps.logger ?? createLogger(loaded.config.logLevel, deps.writeStderr);
   const { config } = loaded;
   const directory = ctx.location?.directory ?? "";
-  const apiKey = config.apiKeyEnv ? (envCtx.env[config.apiKeyEnv] ?? "") : "";
+  const apiKey = config.apiKeyEnv;
 
   for (const warning of loaded.warnings) {
     logger.warn("config.warning", { detail: warning });

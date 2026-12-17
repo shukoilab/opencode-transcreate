@@ -47,6 +47,7 @@ export const SESSION_TTL_DAYS_BOUNDS = Object.freeze({ min: 1, max: 365 });
 
 export const LANG_MAX_LEN = 64;
 export const MODEL_MAX_LEN = 128;
+export const API_KEY_MAX_LEN = 512;
 export const MAX_SKIP_PREFIXES = 16;
 export const MAX_SKIP_PREFIX_LEN = 16;
 export const MAX_EXCLUDE_AGENTS = 64;
@@ -61,7 +62,6 @@ export const ALLOWED_LOG_LEVELS = Object.freeze([
 ] as const);
 
 export const FORBIDDEN_JSON_KEYS = new Set(["__proto__", "constructor", "prototype"]);
-export const ENV_VAR_NAME_RE = /^[A-Z_][A-Z0-9_]*$/i;
 export const SESSION_FILE_RE = /^[0-9a-f]{64}\.json$/;
 export const LOOPBACK_IPV4_RE = /^127(?:\.\d{1,3}){3}$/;
 export const LOOPBACK_HOSTS = new Set(["localhost", "127.0.0.1", "::1", "[::1]"]);
@@ -73,7 +73,7 @@ export const DEFAULT_CONFIG_TEMPLATE = Object.freeze({
   targetLang: "English",
   endpoint: "",
   model: "",
-  apiKeyEnv: "TRANSCREATE_KEY",
+  apiKeyEnv: "",
   historySize: 5,
   timeoutMs: 5_000,
   maxChars: 12_000,
