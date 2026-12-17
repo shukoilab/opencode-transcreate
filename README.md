@@ -57,7 +57,7 @@ Default template created on first load (`enabled: false`):
   "targetLang": "English",
   "endpoint": "",
   "model": "",
-  "apiKeyEnv": "TRANSCREATE_API_KEY",
+  "apiKeyEnv": "TRANSCREATE_KEY",
   "historySize": 5,
   "timeoutMs": 5000,
   "maxChars": 12000,
@@ -75,9 +75,16 @@ Default template created on first load (`enabled: false`):
 }
 ```
 
-### Multi-Daemon & Environment Variables
+### Environment Variables (OpenCode v2 service)
 
-Because `opencode serve` runs as a background service, export the variable referenced by `apiKeyEnv` (e.g., `TRANSCREATE_API_KEY`) in the environment of the **OpenCode server/service process**, not only in a temporary client shell. API keys are never stored inside `opencode-transcreate.json`.
+Set the API key through the OpenCode v2 service manager (persisted in `service.json` under `env.TRANSCREATE_KEY`):
+
+```bash
+opencode service set env TRANSCREATE_KEY sk_xxx
+opencode service restart
+```
+
+Then set `"apiKeyEnv": "TRANSCREATE_KEY"` in `opencode-transcreate.json` (the default). The plugin reads `process.env[apiKeyEnv]` in the running OpenCode server; API keys are never stored inside `opencode-transcreate.json`.
 
 ## Privacy & Security
 
@@ -94,6 +101,10 @@ When `enabled` is `true`, eligible interactive root user prompts (and up to `his
 ```bash
 npm run ci
 ```
+
+## Release
+
+Pushing conventional commits to `master` runs CI and then `semantic-release`: it bumps the version, updates `CHANGELOG.md` and `package-lock.json`, creates the Git tag and GitHub Release, and publishes to npm. The repository requires an `NPM_TOKEN` Actions secret (automation token with publish access).
 
 ## License
 

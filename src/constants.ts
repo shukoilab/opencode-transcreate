@@ -73,7 +73,7 @@ export const DEFAULT_CONFIG_TEMPLATE = Object.freeze({
   targetLang: "English",
   endpoint: "",
   model: "",
-  apiKeyEnv: "TRANSCREATE_API_KEY",
+  apiKeyEnv: "TRANSCREATE_KEY",
   historySize: 5,
   timeoutMs: 5_000,
   maxChars: 12_000,
