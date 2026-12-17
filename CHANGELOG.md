@@ -1,5 +1,17 @@
 # 1.0.0 (2026-12-17)
 
+
+### Bug Fixes
+
+* read API key directly from config JSON ([00d0a77](https://github.com/shukoilab/opencode-transcreate/commit/00d0a7744d86e80f308c2c479ad373933025b4fa))
+
+
+### Features
+
+* add OpenCode v2 prompt transcreate plugin ([cc06876](https://github.com/shukoilab/opencode-transcreate/commit/cc06876b972ce5b660da31db1d37e95daaa7bd5e))
+
+# 1.0.0 (2026-12-17)
+
 ### Features
 
 * Initial OpenCode v2 plugin (`opencode-transcreate`) with zero runtime dependencies and pure ESM compiled output (`dist/`).
